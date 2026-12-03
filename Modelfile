@@ -1,0 +1,2 @@
+FROM granite3.3:2b
+PARAMETER num_ctx 1024

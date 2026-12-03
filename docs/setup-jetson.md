@@ -1,99 +1,54 @@
-# Set up the Jetson edition
+# Jetson setup
 
-This is the full local-document build, tested on a Jetson Orin Nano Super with
-8 GB shared RAM. It uses local Granite models through Ollama to index USB PDFs,
-retrieve passages and answer QR-page questions locally.
+Use a Jetson Orin Nano Super with JetPack 6 and Python 3.10 or later. Start with the [hardware and Arduino upload](hardware.md).
 
-It also uses Mistral and Brave for normal web research, plus OpenNotebook for
-the existing source workflow.
-
-## You need
-
-- Jetson Orin Nano Super with the project Arduino and serial thermal printer.
-- Ollama running and reachable from the controller.
-- A Granite chat model and `granite-embedding:30m` in Ollama.
-- An OpenNotebook instance on port `5055`.
-- Mistral and Brave Search API keys.
-
-## 1. Get the code and packages
+## 1. Install the controller
 
 ```bash
+sudo apt install git python3-venv
 git clone https://github.com/Max-Park-Design/The-Divergence-Engine.git
 cd The-Divergence-Engine
 python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements-jetson.txt
+source .venv/bin/activate
+python -m pip install -r requirements-jetson.txt
+sudo usermod -aG dialout "$USER"
 ```
 
-If you already have a working Jetson environment, preserve its installed
-versions rather than upgrading it only to match this repository.
+Sign out and back in after adding the serial permissions. Return to the project folder and reactivate `.venv`. Create `MISTRAL_API_KEY.txt` and `BRAVE_SEARCH_API_KEY.txt` beside `diveng.py`, with one key per file. Git ignores both.
 
-## 2. Configure local models
+## 2. Set up Ollama and Open Notebook
 
-The installation uses these model names by default:
-
-```text
-granite-engine:latest
-granite-embedding:30m
-```
-
-`granite-engine:latest` is an installation-specific name. The repository does
-not contain model weights. You may point the script at another compatible
-Ollama chat model by copying `.env.jetson.example` to `.env` and setting:
+Install [Ollama for Linux](https://docs.ollama.com/linux), then run:
 
 ```bash
-UNBLOCKER_OLLAMA_API=http://YOUR_OLLAMA_HOST:11434
-UNBLOCKER_CHAT_MODEL=YOUR_CHAT_MODEL
-UNBLOCKER_EMBED_MODEL=granite-embedding:30m
-```
-
-Load `.env` before launching if you use overrides:
-
-```bash
+ollama pull granite3.3:2b
+ollama pull granite-embedding:30m
+ollama create granite-engine -f Modelfile
+cp .env.jetson.example .env
 set -a
-. ./.env
+source .env
 set +a
 ```
 
-## 3. Add web-service keys
+The example points the controller at Ollama on the Jetson itself. Set `UNBLOCKER_OLLAMA_API` in `.env` if your Ollama endpoint is different.
 
-Create these two files beside `diveng.py` using the provided example
-files as a guide:
+For the standard hybrid mode, start [Open Notebook](https://www.open-notebook.ai/get-started.html) and create one notebook. The controller expects its API at `http://localhost:5055`.
 
-```text
-MISTRAL_API_KEY.txt
-BRAVE_SEARCH_API_KEY.txt
-```
-
-Each file must contain one key only. Both are ignored by Git. Do not add them
-to a commit, screenshot or QR page.
-
-## 4. Start OpenNotebook
-
-Start the existing OpenNotebook setup and create an empty notebook. The script
-expects its API at `http://localhost:5055`; use the same connection arrangement
-as the installation if Ollama lives outside its Docker container.
-
-## 5. Check and run
+## 3. Test the hardware
 
 ```bash
-python3 scripts/check_setup.py --build jetson
-python3 diveng.py
+python scripts/check_setup.py --build jetson
+python diveng.py
 ```
 
-The check does not send a research request or print anything. It only verifies
-the local files, keys and reachable services.
+Start with the DIP switches off and USB sliders down. Crank once, check the print, and scan the QR from a device on the same network. Then test one readable PDF per USB slot. If a USB registers in the wrong slot, check `USB_PORT_MAP` against the new hub.
 
-## Run automatically on boot
+## 4. Start on boot
 
-Copy [`deploy/diveng.service`](../deploy/diveng.service)
-to `/etc/systemd/system/`, replace every `YOUR_USER` placeholder, then enable
-it after the manual launch works:
+After the manual test, copy [`deploy/diveng.service`](../deploy/diveng.service) to `/etc/systemd/system/`, then replace `YOUR_USER` and the project path with your own.
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now diveng.service
-sudo systemctl status diveng.service --no-pager
+journalctl -u diveng.service -f
 ```
-
