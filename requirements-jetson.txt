@@ -1,4 +1,3 @@
-# Jetson / local-AI build.
-# Ollama and its models are installed separately; see docs/setup-jetson.md.
+# Jetson runtime. Install Ollama and its models separately.
 -r requirements-common.txt
-
+mistralai==2.4.5

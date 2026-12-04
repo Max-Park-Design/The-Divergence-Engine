@@ -13,6 +13,10 @@
 
 The Arduino normally appears as `/dev/ttyACM0` and the printer as `/dev/ttyUSB0`. The Arduino serial rate is **115200 baud**.
 
+## DIP wiring
+
+Connect switches **1–4** to **D11, D10, D9 and D8**, respectively. Each closed switch connects its input to Arduino ground. The firmware uses internal pull-ups and reports the four bits in switch order. Turn the switches off for the first crank.
+
 ## Connection check
 
 | Part | What to check |

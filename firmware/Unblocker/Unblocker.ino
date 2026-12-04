@@ -289,6 +289,7 @@ void setup() {
   pinMode(REED3_PIN, INPUT_PULLUP);
   pinMode(DEMO_BTN_PIN, INPUT_PULLUP);
   pinMode(LIMIT_PIN, INPUT_PULLUP);
+  for (uint8_t pin = 8; pin <= 11; ++pin) pinMode(pin, INPUT_PULLUP);
   initOLEDs();
   initMAX30102();
   selectTCA(5);
@@ -336,6 +337,17 @@ void loop() {
     Serial.print(lin3, 3); Serial.print(":");
     Serial.print(lin4, 3); Serial.print(":");
     Serial.println(lin5, 3);   // <-- MUST be println, not print
+
+    // Draft wiring: SW1..SW4 are D11..D8, switches close to GND.
+    static unsigned long lastDipSend = 0;
+    if (now - lastDipSend >= 500) {
+      lastDipSend = now;
+      Serial.print(F("DIP:"));
+      for (uint8_t index = 0; index < 4; ++index) {
+        Serial.print(digitalRead(11 - index) == LOW ? '1' : '0');
+      }
+      Serial.println();
+    }
     
   }
 

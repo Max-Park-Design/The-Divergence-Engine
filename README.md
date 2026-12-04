@@ -4,6 +4,21 @@ An interactive research printer by Max Park and Jude Pullen. The rotary dials sh
 
 The main build uses a **Jetson Orin Nano Super** and runs Granite on-device for USB PDFs. A [Raspberry Pi 4B or Pi 5](docs/setup-pi.md) can run the optional web-assisted edition.
 
+## DIP switches
+
+Bits are listed in physical switch order, 1 to 4. Start with `0000`.
+
+| Bits | Receipt |
+| --- | --- |
+| `0000` | Text and image |
+| `1000` | On-device AI with internet search and downloads |
+| `0100` | Two images and three clues |
+| `0010` | Image, recording link and three clues |
+| `0110` | Country-linked book, film or public-domain poem |
+| `0001` | Source-led Oblique Strategies card |
+
+Switches 1 and 4 can combine with the media formats. Full USB input takes priority over web media.
+
 ## Build the Jetson edition
 
 You'll need a Jetson with JetPack 6 and Python 3.10 or later, an Arduino Nano Every, a serial thermal printer, and Mistral and Brave Search API keys.
